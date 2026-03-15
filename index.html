@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ankur — Product Leader</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=Outfit:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    /* ── Tokens ──────────────────────────────────── */
+    :root {
+      --bg:      #09090F;
+      --surface: #111119;
+      --accent:  #C8FF00;
+      --text:    #EDEAE3;
+      --muted:   #565668;
+      --border:  rgba(255, 255, 255, 0.07);
+    }
+
+    /* ── Reset ───────────────────────────────────── */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html {
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    /* ── Custom cursor (hover-capable devices only) ─ */
+    @media (hover: hover) {
+      * { cursor: none !important; }
+    }
+    @media (hover: none) {
+      .cursor, .cursor-ring { display: none; }
+    }
+
+    /* ── Body & background ───────────────────────── */
+    body {
+      font-family: 'Outfit', sans-serif;
+      font-weight: 300;
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Dot grid */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: radial-gradient(circle, rgba(200,255,0,0.055) 1px, transparent 1px);
+      background-size: 34px 34px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Vignette */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(ellipse 80% 80% at 50% 0%, transparent 40%, var(--bg) 100%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── Custom cursor ───────────────────────────── */
+    .cursor {
+      position: fixed;
+      width: 10px;
+      height: 10px;
+      background: var(--accent);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: width 0.2s ease, height 0.2s ease;
+      mix-blend-mode: difference;
+    }
+
+    .cursor-ring {
+      position: fixed;
+      width: 36px;
+      height: 36px;
+      border: 1px solid rgba(200, 255, 0, 0.35);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9998;
+      transform: translate(-50%, -50%);
+      transition: width 0.35s cubic-bezier(0.16,1,0.3,1),
+                  height 0.35s cubic-bezier(0.16,1,0.3,1),
+                  opacity 0.3s ease;
+    }
+
+    /* ── Sections share z-index above bg ─────────── */
+    nav, section, .marquee-wrap, footer { position: relative; z-index: 1; }
+
+    /* ── Nav ─────────────────────────────────────── */
+    nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 36px 52px;
+    }
+
+    .nav-name {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 14px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text);
+    }
+
+    .nav-location {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 11px;
+      font-weight: 400;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 0 rgba(200,255,0,0.5);
+      animation: livepulse 2.4s ease-in-out infinite;
+    }
+
+    @keyframes livepulse {
+      0%   { box-shadow: 0 0 0 0 rgba(200,255,0,0.45); }
+      60%  { box-shadow: 0 0 0 8px rgba(200,255,0,0); }
+      100% { box-shadow: 0 0 0 0 rgba(200,255,0,0); }
+    }
+
+    /* ── Hero ────────────────────────────────────── */
+    .hero {
+      padding: 32px 52px 100px;
+      min-height: 82vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .hero-eyebrow {
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 36px;
+      opacity: 0;
+      animation: fadeUp 0.7s cubic-bezier(0.16,1,0.3,1) 0.1s both;
+    }
+
+    .hero-headline {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: clamp(4.2rem, 12.5vw, 12.5rem);
+      line-height: 0.88;
+      letter-spacing: -0.03em;
+      margin-bottom: 56px;
+    }
+
+    .hero-line {
+      display: block;
+      overflow: hidden;
+    }
+
+    .hero-line-inner {
+      display: block;
+      opacity: 0;
+      transform: translateY(105%);
+      animation: revealUp 0.9s cubic-bezier(0.16,1,0.3,1) both;
+    }
+
+    .hero-line:nth-child(1) .hero-line-inner { animation-delay: 0.25s; }
+    .hero-line:nth-child(2) .hero-line-inner {
+      animation-delay: 0.42s;
+      /* Outlined text for second line */
+      -webkit-text-stroke: 2.5px var(--text);
+      color: transparent;
+    }
+
+    @keyframes revealUp {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hero-footer {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 32px;
+      flex-wrap: wrap;
+      opacity: 0;
+      animation: fadeUp 0.7s cubic-bezier(0.16,1,0.3,1) 0.75s both;
+    }
+
+    .hero-tagline {
+      font-size: clamp(0.95rem, 1.8vw, 1.1rem);
+      line-height: 1.75;
+      color: var(--muted);
+      font-weight: 300;
+      max-width: 460px;
+    }
+
+    .hero-scroll {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .scroll-bar {
+      width: 44px;
+      height: 1px;
+      background: var(--border);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .scroll-bar::after {
+      content: '';
+      position: absolute;
+      inset-block: 0;
+      left: -100%;
+      width: 100%;
+      background: var(--accent);
+      animation: scanbar 2.2s ease-in-out 1.4s infinite;
+    }
+
+    @keyframes scanbar {
+      0%   { left: -100%; }
+      100% { left: 100%; }
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(22px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── Marquee ─────────────────────────────────── */
+    .marquee-wrap {
+      overflow: hidden;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      padding: 16px 0;
+    }
+
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      animation: ticker 30s linear infinite;
+    }
+
+    @keyframes ticker {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-50%); }
+    }
+
+    .marquee-segment {
+      display: flex;
+      align-items: center;
+      padding-right: 0;
+    }
+
+    .marquee-item {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 10px;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding: 0 28px;
+      white-space: nowrap;
+      transition: color 0.2s;
+    }
+
+    .marquee-item.hi { color: var(--text); }
+
+    .marquee-sep {
+      color: var(--accent);
+      font-size: 8px;
+      flex-shrink: 0;
+    }
+
+    /* ── Work section ────────────────────────────── */
+    .work-section {
+      padding: 100px 52px;
+    }
+
+    .section-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 18px;
+      margin-bottom: 0;
+    }
+
+    .section-label {
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .section-count {
+      font-family: 'Syne', sans-serif;
+      font-size: 10px;
+      letter-spacing: 0.15em;
+      color: var(--muted);
+    }
+
+    .work-list { list-style: none; }
+
+    .work-item {
+      display: grid;
+      grid-template-columns: 88px 1fr;
+      gap: 0 36px;
+      padding: 44px 0;
+      border-bottom: 1px solid var(--border);
+      position: relative;
+    }
+
+    /* Hover fill */
+    .work-item::after {
+      content: '';
+      position: absolute;
+      left: -52px;
+      right: -52px;
+      top: 0;
+      bottom: 0;
+      background: var(--surface);
+      opacity: 0;
+      transition: opacity 0.35s ease;
+      pointer-events: none;
+    }
+
+    .work-item:hover::after { opacity: 1; }
+
+    .work-num {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: clamp(2.8rem, 5vw, 5rem);
+      line-height: 1;
+      color: var(--border);
+      transition: color 0.35s ease;
+      position: relative;
+      z-index: 1;
+      user-select: none;
+    }
+
+    .work-item:hover .work-num { color: var(--accent); }
+
+    .work-body {
+      position: relative;
+      z-index: 1;
+      padding-top: 6px;
+    }
+
+    .work-title {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: clamp(1rem, 2.2vw, 1.45rem);
+      line-height: 1.2;
+      color: var(--text);
+      margin-bottom: 14px;
+    }
+
+    .work-desc {
+      font-size: 0.93rem;
+      line-height: 1.78;
+      color: var(--muted);
+      font-weight: 300;
+      max-width: 540px;
+    }
+
+    /* ── Companies ───────────────────────────────── */
+    .companies-section {
+      padding: 80px 52px;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+    }
+
+    .co-header {
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 36px;
+    }
+
+    .co-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .co-chip {
+      position: relative;
+      overflow: hidden;
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 11px 22px;
+      border-radius: 2px;
+      transition: border-color 0.25s;
+    }
+
+    .co-chip::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: var(--accent);
+      transform: translateY(102%);
+      transition: transform 0.3s cubic-bezier(0.16,1,0.3,1);
+    }
+
+    .co-chip:hover { border-color: var(--accent); }
+    .co-chip:hover::before { transform: translateY(0); }
+
+    .co-chip span {
+      position: relative;
+      z-index: 1;
+      transition: color 0.25s;
+    }
+
+    .co-chip:hover span { color: var(--bg); }
+
+    /* ── CTA section ─────────────────────────────── */
+    .cta-section {
+      padding: 130px 52px 100px;
+      text-align: center;
+    }
+
+    .cta-eyebrow {
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 44px;
+    }
+
+    .cta-headline {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: clamp(2.8rem, 8vw, 8rem);
+      line-height: 0.92;
+      letter-spacing: -0.03em;
+      margin-bottom: 64px;
+    }
+
+    .cta-headline .solid { color: var(--text); }
+
+    .cta-headline .hollow {
+      display: block;
+      -webkit-text-stroke: 2.5px var(--text);
+      color: transparent;
+      font-style: italic;
+    }
+
+    .cta-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      text-decoration: none;
+      color: var(--bg);
+      background: var(--accent);
+      padding: 18px 44px;
+      border-radius: 2px;
+      transition: transform 0.25s cubic-bezier(0.16,1,0.3,1),
+                  box-shadow 0.25s ease;
+    }
+
+    .cta-btn:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 24px 64px rgba(200,255,0,0.28);
+    }
+
+    .cta-btn svg {
+      transition: transform 0.25s ease;
+    }
+
+    .cta-btn:hover svg {
+      transform: translate(3px, -3px);
+    }
+
+    /* ── Footer ──────────────────────────────────── */
+    footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 28px 52px;
+      border-top: 1px solid var(--border);
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    footer span { font-size: 12px; color: var(--muted); letter-spacing: 0.06em; }
+
+    .footer-tags {
+      display: flex;
+      gap: 20px;
+    }
+
+    .footer-tag {
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--muted);
+      opacity: 0.5;
+    }
+
+    /* ── Scroll-reveal ───────────────────────────── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.65s ease, transform 0.65s cubic-bezier(0.16,1,0.3,1);
+    }
+
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* ── Responsive ──────────────────────────────── */
+    @media (max-width: 640px) {
+      nav { padding: 24px; }
+
+      .hero {
+        padding: 16px 24px 72px;
+        min-height: 75vh;
+      }
+
+      .hero-line:nth-child(2) .hero-line-inner {
+        -webkit-text-stroke: 1.5px var(--text);
+      }
+
+      .work-section { padding: 64px 24px; }
+
+      .work-item {
+        grid-template-columns: 56px 1fr;
+        gap: 0 20px;
+        padding: 32px 0;
+      }
+
+      .work-item::after {
+        left: -24px;
+        right: -24px;
+      }
+
+      .companies-section { padding: 60px 24px; }
+
+      .cta-section { padding: 90px 24px 72px; }
+
+      .cta-headline .hollow {
+        -webkit-text-stroke: 1.5px var(--text);
+      }
+
+      footer {
+        padding: 24px;
+        flex-direction: column;
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Custom cursor -->
+  <div class="cursor" id="js-cursor"></div>
+  <div class="cursor-ring" id="js-ring"></div>
+
+  <!-- ── Nav ── -->
+  <nav>
+    <div class="nav-name">Ankur</div>
+    <div class="nav-location">
+      <span class="live-dot"></span>
+      India
+    </div>
+  </nav>
+
+  <!-- ── Hero ── -->
+  <section class="hero">
+    <p class="hero-eyebrow">Product Leader &nbsp;·&nbsp; B2C &amp; SaaS</p>
+
+    <h1 class="hero-headline" aria-label="Product Leader">
+      <span class="hero-line">
+        <span class="hero-line-inner">PRODUCT</span>
+      </span>
+      <span class="hero-line">
+        <span class="hero-line-inner">LEADER.</span>
+      </span>
+    </h1>
+
+    <div class="hero-footer">
+      <p class="hero-tagline">
+        A decade of building products that millions of Indians reach for — across travel, commerce, and fintech. I turn complexity into things that feel effortless.
+      </p>
+      <div class="hero-scroll">
+        <span class="scroll-bar"></span>
+        Scroll
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Marquee ── -->
+  <div class="marquee-wrap" aria-hidden="true">
+    <div class="marquee-track">
+      <!-- Segment A -->
+      <div class="marquee-segment">
+        <span class="marquee-item hi">MakeMyTrip</span>
+        <span class="marquee-sep">◆</span>
+        <span class="marquee-item">Amazon</span>
+        <span class="marquee-sep">◆</span>
+        <span class="marquee-item hi">Snapdeal</span>
+        <span class="marquee-sep">◆</span>
+        <span class="marquee-item">Paytm</span>
+        <span class="marquee-sep">◆</span>
+        <span class="marquee-item hi">Razorpay</span>
+        <span class="marquee-sep">◆</span>
+        <span class="marquee-item">Previously at</span>
+        <span class="marquee-sep">◆</span>
+      </div>
+      <!-- Segment B (duplicate for seamless loop) -->
+      <div class="marquee-segment" aria-hidden="true">
+        <span class="marquee-item hi">MakeMyTrip</span>
+        <span class="marquee-sep">◆</span>
+        <span class="marquee-item">Amazon</span>
+        <span class="marquee-sep">◆</span>
+        <span class="marquee-item hi">Snapdeal</span>
+        <span class="marquee-sep">◆</span>
+        <span class="marquee-item">Paytm</span>
+        <span class="marquee-sep">◆</span>
+        <span class="marquee-item hi">Razorpay</span>
+        <span class="marquee-sep">◆</span>
+        <span class="marquee-item">Previously at</span>
+        <span class="marquee-sep">◆</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── What I Do ── -->
+  <section class="work-section">
+    <div class="section-bar">
+      <span class="section-label">What I do</span>
+      <span class="section-count">03 disciplines</span>
+    </div>
+    <ul class="work-list">
+      <li class="work-item reveal">
+        <span class="work-num" aria-hidden="true">01</span>
+        <div class="work-body">
+          <h3 class="work-title">Shape 0→1 consumer products at scale</h3>
+          <p class="work-desc">From MakeMyTrip's travel discovery to Snapdeal's shopping experience — I've defined product vision and shipped features used by tens of millions of users across India's most competitive consumer markets.</p>
+        </div>
+      </li>
+      <li class="work-item reveal">
+        <span class="work-num" aria-hidden="true">02</span>
+        <div class="work-body">
+          <h3 class="work-title">Design growth loops and monetisation levers</h3>
+          <p class="work-desc">At Paytm and Razorpay, I've worked at the intersection of payments, trust, and conversion — building product mechanics that move GMV, improve activation, and retain users in high-stakes financial contexts.</p>
+        </div>
+      </li>
+      <li class="work-item reveal">
+        <span class="work-num" aria-hidden="true">03</span>
+        <div class="work-body">
+          <h3 class="work-title">Build and lead high-output product teams</h3>
+          <p class="work-desc">I partner closely with design, engineering, and data to create the clarity that lets teams move fast. My operating style is high-context and low-ego — focused on decisions that compound over time.</p>
+        </div>
+      </li>
+    </ul>
+  </section>
+
+  <!-- ── Companies ── -->
+  <section class="companies-section">
+    <p class="co-header">Previously at</p>
+    <div class="co-grid">
+      <div class="co-chip reveal"><span>MakeMyTrip</span></div>
+      <div class="co-chip reveal"><span>Amazon</span></div>
+      <div class="co-chip reveal"><span>Snapdeal</span></div>
+      <div class="co-chip reveal"><span>Paytm</span></div>
+      <div class="co-chip reveal"><span>Razorpay</span></div>
+    </div>
+  </section>
+
+  <!-- ── CTA ── -->
+  <section class="cta-section">
+    <p class="cta-eyebrow">Get in touch</p>
+    <h2 class="cta-headline">
+      <span class="solid">Let's build</span>
+      <span class="hollow">something.</span>
+    </h2>
+    <a class="cta-btn" href="mailto:ankur.ma12@fms.edu">
+      Say hello
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M2 12L12 2M12 2H4M12 2V10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </a>
+  </section>
+
+  <!-- ── Footer ── -->
+  <footer>
+    <span>© 2026 Ankur</span>
+    <div class="footer-tags">
+      <span class="footer-tag">B2C</span>
+      <span class="footer-tag">SaaS</span>
+      <span class="footer-tag">India</span>
+    </div>
+  </footer>
+
+  <script>
+    // ── Custom cursor ──────────────────────────────
+    const cursor = document.getElementById('js-cursor');
+    const ring   = document.getElementById('js-ring');
+
+    if (window.matchMedia('(hover: hover)').matches) {
+      let mx = -100, my = -100, rx = -100, ry = -100;
+
+      document.addEventListener('mousemove', e => {
+        mx = e.clientX; my = e.clientY;
+        cursor.style.left = mx + 'px';
+        cursor.style.top  = my + 'px';
+      });
+
+      (function trackRing() {
+        rx += (mx - rx) * 0.13;
+        ry += (my - ry) * 0.13;
+        ring.style.left = rx + 'px';
+        ring.style.top  = ry + 'px';
+        requestAnimationFrame(trackRing);
+      })();
+
+      const expand = () => {
+        cursor.style.width  = '14px';
+        cursor.style.height = '14px';
+        ring.style.width    = '54px';
+        ring.style.height   = '54px';
+      };
+      const contract = () => {
+        cursor.style.width  = '10px';
+        cursor.style.height = '10px';
+        ring.style.width    = '36px';
+        ring.style.height   = '36px';
+      };
+
+      document.querySelectorAll('a, button, .co-chip, .work-item').forEach(el => {
+        el.addEventListener('mouseenter', expand);
+        el.addEventListener('mouseleave', contract);
+      });
+    }
+
+    // ── Scroll-reveal ──────────────────────────────
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach((entry, i) => {
+        if (entry.isIntersecting) {
+          entry.target.style.transitionDelay = (i * 0.07) + 's';
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+  </script>
+
+</body>
+</html>
